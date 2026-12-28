@@ -26,14 +26,14 @@ fox_get_target_device() {
     fi
 }
 
-if [ -z "$1" -a -z "$FOX_BUILD_DEVICE" ]; then
+if [ -z "${1:-}" ] && [ -z "${FOX_BUILD_DEVICE:-}" ]; then
     fox_get_target_device
 fi
 
-if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
+if [ "${1:-}" = "$FDEVICE" ] || [ "${FOX_BUILD_DEVICE:-}" = "$FDEVICE" ]; then
     export FOX_BUILD_DEVICE="viva"
     export OF_MAINTAINER="OrangeFox-viva"
-    export FOX_VERSION="R11.1_1"
+    export FOX_MAINTAINER_PATCH_VERSION="1"
     export FOX_VARIANT="A13"
     export FOX_BUILD_TYPE="Unofficial"
     export ALLOW_MISSING_DEPENDENCIES=true
@@ -48,8 +48,8 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     export FOX_RECOVERY_BOOT_PARTITION="/dev/block/platform/bootdevice/by-name/boot"
     export FOX_RECOVERY_SYSTEM_PARTITION="/dev/block/mapper/system"
     export FOX_RECOVERY_VENDOR_PARTITION="/dev/block/mapper/vendor"
-    export TARGET_DEVICE_ALT="viva,vida"
-    export OF_TARGET_DEVICES="viva,vida"
+    export TARGET_DEVICE_ALT="viva"
+    export OF_TARGET_DEVICES="viva"
 
     # Magisk boot patching + AVB 2.0 / vbmeta
     export OF_USE_MAGISKBOOT=1
@@ -102,8 +102,8 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 
     type add_lunch_combo >/dev/null 2>&1 && add_lunch_combo twrp_viva-eng
 
-    if [ -n "$FOX_BUILD_LOG_FILE" -a -f "$FOX_BUILD_LOG_FILE" ]; then
-        export | grep "FOX" >> $FOX_BUILD_LOG_FILE
+    if [ -n "${FOX_BUILD_LOG_FILE:-}" ] && [ -f "$FOX_BUILD_LOG_FILE" ]; then
+        export | grep "FOX" >> "$FOX_BUILD_LOG_FILE"
         export | grep "OF_" >> $FOX_BUILD_LOG_FILE
         export | grep "TARGET_" >> $FOX_BUILD_LOG_FILE
         export | grep "TW_" >> $FOX_BUILD_LOG_FILE
