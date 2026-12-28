@@ -1,0 +1,76 @@
+name: Build OrangeFox for viva (Android 13)
+
+on:
+  workflow_dispatch:
+    inputs:
+      clean:
+        description: 'Run make clean before building'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  FOX_ROOT: ${{ github.workspace }}/fox_12.1
+  USE_CCACHE: '1'
+  CCACHE_DIR: ${{ github.workspace }}/ccache
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Free disk space (need 45 GB+ for fox_12.1)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force || true
+          df -h
+
+      - name: Add 12 GB swap (16 GB RAM recommended)
+        run: |
+          sudo fallocate -l 12G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+
+      - name: Install build dependencies
+        run: ./scripts/setup-build-env.sh --deps-only
+
+      - name: Set up OpenJDK 11
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '11'
+
+      - name: Sync OrangeFox fox_12.1 sources
+        run: ./scripts/setup-build-env.sh --sync-only --path "$FOX_ROOT"
+
+      - name: Build OrangeFox recovery (bootimage, twrp_viva-eng)
+        env:
+          CLEAN_FLAG: ${{ inputs.clean && '--clean' || '' }}
+        run: |
+          # shellcheck disable=SC2086
+          ./scripts/build.sh --fox-root "$FOX_ROOT" $CLEAN_FLAG
+
+      - name: Verify artifacts
+        id: artifacts
+        run: |
+          OUT_DIR="$FOX_ROOT/out/target/product/viva"
+          ls -lh "$OUT_DIR"/OrangeFox-* "$OUT_DIR"/boot.img 2>/dev/null || true
+          test -f "$OUT_DIR/OrangeFox-unofficial-viva.img"
+
+      - name: Upload OrangeFox recovery artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-unofficial-viva
+          path: |
+            ${{ env.FOX_ROOT }}/out/target/product/viva/OrangeFox-*
+            ${{ env.FOX_ROOT }}/out/target/product/viva/boot.img
+          if-no-files-found: warn
+          retention-days: 30
