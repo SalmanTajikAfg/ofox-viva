@@ -37,7 +37,7 @@ TARGET_2ND_CPU_VARIANT_RUNTIME := cortex-a55
 
 # Bootloader
 TARGET_BOOTLOADER_BOARD_NAME := viva
-TARGET_OTA_ASSERT_DEVICE := viva,vida
+TARGET_OTA_ASSERT_DEVICE := viva
 TARGET_NO_BOOTLOADER := true
 
 # Prebuilt kernel (mt6781-viva/android_device_xiaomi_viva-kernel, branch lineage-20)
@@ -115,7 +115,7 @@ BOARD_HAS_LARGE_FILESYSTEM := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery.fstab
 TARGET_RECOVERY_PIXEL_FORMAT := "RGBX_8888"
 TARGET_SCREEN_DENSITY := 480
-TARGET_SCREEN_HEIGHT := 2460
+TARGET_SCREEN_HEIGHT := 2400
 TARGET_SCREEN_WIDTH := 1080
 TARGET_USE_CUSTOM_LUN_FILE_PATH := "/config/usb_gadget/g1/functions/mass_storage.usb0/lun.%d/file"
 
