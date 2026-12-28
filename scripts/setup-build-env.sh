@@ -61,7 +61,7 @@ install_deps() {
         git-core \
         gnupg \
         imagemagick \
-        lib32ncurses5-dev \
+        lib32ncurses-dev \
         lib32z1-dev \
         libgl1-mesa-dev \
         libncurses5-dev \
