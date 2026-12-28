@@ -49,12 +49,12 @@
 
 1. محیط لینوکس اوبونتو ۲۲٫۰۴ یا ۲۴٫۰۴ آماده کنید:
    ```bash
-   ./scripts/setup-build-env.sh
+   bash ./scripts/setup-build-env.sh
    ```
-2. با `./device/xiaomi/viva-recovery/setup.sh` کرنل پیش‌ساختهٔ MT6781 و درخت vendor را دریافت کنید و بلاب‌های مربوط به فریم‌ور **HyperOS 1.0 اندروید ۱۳** دستگاه خودتان را (به‌ویژه فایل‌های keymaster/keystore و vendor مربوط به رمزگذاری) تهیه و در اختیار بیلد قرار دهید؛ برای رمزگذاری اندروید ۱۳ این فایل‌ها باید دقیقاً با فریم‌ور نصب‌شده مطابقت داشته باشند.
+2. با `bash ./device/xiaomi/viva-recovery/setup.sh` کرنل پیش‌ساختهٔ MT6781 و درخت vendor را دریافت کنید و بلاب‌های مربوط به فریم‌ور **HyperOS 1.0 اندروید ۱۳** دستگاه خودتان را (به‌ویژه فایل‌های keymaster/keystore و vendor مربوط به رمزگذاری) تهیه و در اختیار بیلد قرار دهید؛ برای رمزگذاری اندروید ۱۳ این فایل‌ها باید دقیقاً با فریم‌ور نصب‌شده مطابقت داشته باشند.
 3. بیلد را اجرا کنید:
    ```bash
-   ./scripts/build.sh
+   bash ./scripts/build.sh
    ```
    یا برای ساخت ابری، مخزن را به GitHub بفرستید و workflow مربوط به `build-orangefox-viva.yml` را از تب **Actions** اجرا کنید و فایل خروجی را از قسمت **Artifacts** دانلود کنید.
 4. خروجی در مسیر `out/target/product/viva/OrangeFox-unofficial-viva.img` (و بسته فلش‌پذیر `.zip`) قرار می‌گیرد.
