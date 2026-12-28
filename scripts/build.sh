@@ -98,9 +98,9 @@ else
     . "$DEVICE_DIR/vendorsetup.sh" "$DEVICE"
 fi
 
-if [ "$SKIP_FETCH" -eq 0 ] && [ -x "$DEVICE_DIR/setup.sh" ]; then
+if [ "$SKIP_FETCH" -eq 0 ] && [ -f "$DEVICE_DIR/setup.sh" ]; then
     log "Fetching kernel prebuilts (and vendor if missing)..."
-    (cd "$DEVICE_DIR" && ANDROID_BUILD_TOP="$TOP" ./setup.sh)
+    (cd "$DEVICE_DIR" && ANDROID_BUILD_TOP="$TOP" bash ./setup.sh)
 fi
 
 if [ ! -f "$DEVICE_DIR/prebuilts/kernel/Image.gz" ] || \
