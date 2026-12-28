@@ -48,7 +48,7 @@ jobs:
           free -h
 
       - name: Install build dependencies
-        run: ./scripts/setup-build-env.sh --deps-only
+        run: bash ./scripts/setup-build-env.sh --deps-only
 
       - name: Set up OpenJDK 11
         uses: actions/setup-java@v4
@@ -57,14 +57,14 @@ jobs:
           java-version: '11'
 
       - name: Sync OrangeFox fox_12.1 sources
-        run: ./scripts/setup-build-env.sh --sync-only --path "$FOX_ROOT"
+        run: bash ./scripts/setup-build-env.sh --sync-only --path "$FOX_ROOT"
 
       - name: Build OrangeFox recovery (bootimage, twrp_viva-eng)
         env:
           CLEAN_FLAG: ${{ inputs.clean && '--clean' || '' }}
         run: |
           # shellcheck disable=SC2086
-          ./scripts/build.sh --fox-root "$FOX_ROOT" $CLEAN_FLAG
+          bash ./scripts/build.sh --fox-root "$FOX_ROOT" $CLEAN_FLAG
 
       - name: Verify artifacts
         id: artifacts
