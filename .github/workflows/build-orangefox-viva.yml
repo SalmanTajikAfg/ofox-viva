@@ -31,12 +31,20 @@ jobs:
           sudo docker image prune --all --force || true
           df -h
 
-      - name: Add 12 GB swap (16 GB RAM recommended)
+      - name: Add 12 GB swap
         run: |
-          sudo fallocate -l 12G /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          SWAPFILE="/mnt/orangefox-swap-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          echo "Using dedicated swap file: $SWAPFILE"
+          sudo swapon --show
+          if ! sudo fallocate -l 12G "$SWAPFILE"; then
+            echo "fallocate failed; creating swap file with dd"
+            sudo rm -f "$SWAPFILE"
+            sudo dd if=/dev/zero of="$SWAPFILE" bs=1M count=12288 status=progress
+          fi
+          sudo chmod 600 "$SWAPFILE"
+          sudo mkswap "$SWAPFILE"
+          sudo swapon "$SWAPFILE"
+          sudo swapon --show
           free -h
 
       - name: Install build dependencies
