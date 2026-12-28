@@ -49,8 +49,8 @@ install_deps() {
 
     log "Installing Ubuntu build dependencies..."
     export DEBIAN_FRONTEND=noninteractive
-    apt-get update -y
-    apt-get install -y --no-install-recommends \
+    sudo apt-get update -y
+    sudo apt-get install -y --no-install-recommends \
         bc \
         bison \
         build-essential \
@@ -79,17 +79,19 @@ install_deps() {
         zip \
         zlib1g-dev
 
-    if ! apt-get install -y --no-install-recommends openjdk-11-jdk; then
+    if ! sudo apt-get install -y --no-install-recommends openjdk-11-jdk; then
         log "openjdk-11-jdk unavailable (Ubuntu 24.04); falling back to openjdk-17-jdk"
-        apt-get install -y --no-install-recommends openjdk-17-jdk
+        sudo apt-get install -y --no-install-recommends openjdk-17-jdk
     fi
 
     if [ -x /usr/local/bin/repo ]; then
         log "repo tool already installed at /usr/local/bin/repo"
     else
         log "Installing repo tool from Google..."
-        curl -fL --retry 3 "$REPO_TOOL_URL" -o /usr/local/bin/repo
-        chmod a+x /usr/local/bin/repo
+        REPO_TMP="$(mktemp)"
+        curl -fL --retry 3 "$REPO_TOOL_URL" -o "$REPO_TMP"
+        sudo install -m 0755 "$REPO_TMP" /usr/local/bin/repo
+        rm -f "$REPO_TMP"
     fi
 
     if [ -z "$(git config --global user.name || true)" ]; then
