@@ -100,11 +100,11 @@ if [ "${1:-}" = "$FDEVICE" ] || [ "${FOX_BUILD_DEVICE:-}" = "$FDEVICE" ]; then
     export OF_HIDE_NOTCH=1
     export OF_CLOCK_POS=1
 
-    type add_lunch_combo >/dev/null 2>&1 && add_lunch_combo twrp_viva-eng
+    # Lunch target is declared in AndroidProducts.mk via COMMON_LUNCH_CHOICES.
 
     if [ -n "${FOX_BUILD_LOG_FILE:-}" ] && [ -f "$FOX_BUILD_LOG_FILE" ]; then
         export | grep "FOX" >> "$FOX_BUILD_LOG_FILE"
-        export | grep "OF_" >> $FOX_BUILD_LOG_FILE
+        export | grep "OF_" >> "$FOX_BUILD_LOG_FILE"
         export | grep "TARGET_" >> $FOX_BUILD_LOG_FILE
         export | grep "TW_" >> $FOX_BUILD_LOG_FILE
     fi
