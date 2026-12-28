@@ -62,13 +62,20 @@ done
 fetch_repo() {
     local url="$1" branch="$2" dest="$3"
     if [ -d "$dest/.git" ]; then
+        if [ -n "$(git -C "$dest" status --porcelain)" ]; then
+            echo "ERROR: refusing to overwrite local changes in $dest" >&2
+            return 1
+        fi
         echo "Updating $dest ($branch)..."
         git -C "$dest" fetch --depth 1 origin "$branch"
         git -C "$dest" checkout -B "$branch" "origin/$branch"
     else
+        if [ -e "$dest" ]; then
+            echo "ERROR: $dest exists but is not a Git repository; refusing to delete it." >&2
+            return 1
+        fi
         echo "Cloning $url ($branch) -> $dest"
         mkdir -p "$(dirname "$dest")"
-        rm -rf "$dest"
         git clone --depth 1 --branch "$branch" "$url" "$dest"
     fi
 }
