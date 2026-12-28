@@ -125,7 +125,7 @@ sync_sources() {
 
     log "Syncing OrangeFox fox_$FOX_BRANCH into $FOX_ROOT (this can take hours)..."
     mkdir -p "$FOX_ROOT"
-    (cd "$sync_dir" && ./orangefox_sync.sh --branch "$FOX_BRANCH" --path "$FOX_ROOT")
+    (cd "$sync_dir" && bash ./orangefox_sync.sh --branch "$FOX_BRANCH" --path "$FOX_ROOT")
     log "Sources synced into $FOX_ROOT"
 }
 
