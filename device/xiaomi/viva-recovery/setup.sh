@@ -26,6 +26,8 @@ VENDOR_URL="https://gitlab.com/mt6781-viva/android_vendor_xiaomi_viva"
 VENDOR_BRANCH="thirteen"
 MTK_HARDWARE_URL="https://github.com/xiaomi-mt6781-fleur-dev/android_hardware_mediatek.git"
 MTK_HARDWARE_BRANCH="lineage-20"
+GOOGLE_INTERFACES_URL="https://github.com/aospa-surya/android_hardware_google_interfaces.git"
+GOOGLE_INTERFACES_BRANCH="topaz"
 
 if [ -n "${ANDROID_BUILD_TOP:-}" ] && [ -d "$ANDROID_BUILD_TOP/build/make" ]; then
     VENDOR_DIR="$ANDROID_BUILD_TOP/vendor/xiaomi/viva"
@@ -40,10 +42,15 @@ if [ -n "${ANDROID_BUILD_TOP:-}" ] && [ -d "$ANDROID_BUILD_TOP/build/make" ]; th
 else
     MTK_HARDWARE_DIR="$DEVICE_DIR/hardware/mediatek"
 fi
+if [ -n "${ANDROID_BUILD_TOP:-}" ] && [ -d "$ANDROID_BUILD_TOP/build/make" ]; then
+    GOOGLE_INTERFACES_DIR="$ANDROID_BUILD_TOP/hardware/google/interfaces"
+else
+    GOOGLE_INTERFACES_DIR="$DEVICE_DIR/hardware/google/interfaces"
+fi
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") [--kernel-only] [--vendor-only] [--skip-vendor] [--skip-mtk-hardware] [--help]
+Usage: $(basename "$0") [--kernel-only] [--vendor-only] [--skip-vendor] [--skip-mtk-hardware] [--skip-google-interfaces] [--help]
 
 Fetches the mt6781 viva prebuilt kernel and vendor tree for OrangeFox 12.1.
 Kernel prebuilts are placed in: $PREBUILT_DIR
@@ -57,12 +64,14 @@ EOF
 DO_KERNEL=1
 DO_VENDOR=1
 DO_MTK_HARDWARE=1
+DO_GOOGLE_INTERFACES=1
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --kernel-only) DO_VENDOR=0 ;;
         --vendor-only) DO_KERNEL=0 ;;
         --skip-vendor) DO_VENDOR=0 ;;
         --skip-mtk-hardware) DO_MTK_HARDWARE=0 ;;
+        --skip-google-interfaces) DO_GOOGLE_INTERFACES=0 ;;
         --help|-h) usage; exit 0 ;;
         *) echo "Unknown option: $1" >&2; usage; exit 1 ;;
     esac
@@ -117,6 +126,11 @@ fi
 if [ "$DO_MTK_HARDWARE" -eq 1 ]; then
     fetch_repo "$MTK_HARDWARE_URL" "$MTK_HARDWARE_BRANCH" "$MTK_HARDWARE_DIR"
     echo "MediaTek hardware common tree ready in $MTK_HARDWARE_DIR"
+fi
+
+if [ "$DO_GOOGLE_INTERFACES" -eq 1 ]; then
+    fetch_repo "$GOOGLE_INTERFACES_URL" "$GOOGLE_INTERFACES_BRANCH" "$GOOGLE_INTERFACES_DIR"
+    echo "Google hardware interfaces tree ready in $GOOGLE_INTERFACES_DIR"
 fi
 
 echo
