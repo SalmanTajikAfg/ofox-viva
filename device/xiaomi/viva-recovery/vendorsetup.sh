@@ -17,13 +17,13 @@
 FDEVICE="viva"
 
 fox_get_target_device() {
-    local chkdev=$(echo "$BASH_SOURCE" | grep -w $FDEVICE)
-    if [ -n "$chkdev" ]; then
-        FOX_BUILD_DEVICE="$FDEVICE"
-    else
-        chkdev=$(set | grep BASH_ARGV | grep -w $FDEVICE)
-        [ -n "$chkdev" ] && FOX_BUILD_DEVICE="$FDEVICE"
-    fi
+    # Do not let a failed grep/empty BASH_ARGV abort the parent build shell
+    # (build.sh intentionally runs with errexit and pipefail enabled).
+    local source_context="${BASH_SOURCE[*]:-} ${BASH_ARGV[*]:-}"
+    case "$source_context" in
+        *"$FDEVICE"*) FOX_BUILD_DEVICE="$FDEVICE" ;;
+        *) return 0 ;;
+    esac
 }
 
 if [ -z "${1:-}" ] && [ -z "${FOX_BUILD_DEVICE:-}" ]; then
@@ -103,9 +103,13 @@ if [ "${1:-}" = "$FDEVICE" ] || [ "${FOX_BUILD_DEVICE:-}" = "$FDEVICE" ]; then
     # Lunch target is declared in AndroidProducts.mk via COMMON_LUNCH_CHOICES.
 
     if [ -n "${FOX_BUILD_LOG_FILE:-}" ] && [ -f "$FOX_BUILD_LOG_FILE" ]; then
-        export | grep "FOX" >> "$FOX_BUILD_LOG_FILE"
-        export | grep "OF_" >> "$FOX_BUILD_LOG_FILE"
-        export | grep "TARGET_" >> $FOX_BUILD_LOG_FILE
-        export | grep "TW_" >> $FOX_BUILD_LOG_FILE
+        # A category with no matching exports must not fail the whole build.
+        export | grep "FOX" >> "$FOX_BUILD_LOG_FILE" || true
+        export | grep "OF_" >> "$FOX_BUILD_LOG_FILE" || true
+        export | grep "TARGET_" >> "$FOX_BUILD_LOG_FILE" || true
+        export | grep "TW_" >> "$FOX_BUILD_LOG_FILE" || true
     fi
 fi
+
+# This file is sourced by envsetup.sh; always return success after setup.
+:
