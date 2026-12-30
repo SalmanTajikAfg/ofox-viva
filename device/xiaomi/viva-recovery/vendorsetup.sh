@@ -48,7 +48,7 @@ if [ "${1:-}" = "$FDEVICE" ] || [ "${FOX_BUILD_DEVICE:-}" = "$FDEVICE" ]; then
     export FOX_RECOVERY_SYSTEM_PARTITION="/dev/block/mapper/system"
     export FOX_RECOVERY_VENDOR_PARTITION="/dev/block/mapper/vendor"
     export TARGET_DEVICE_ALT="viva"
-    export OF_TARGET_DEVICES="viva"
+    export FOX_TARGET_DEVICES="viva"
 
     # Magisk boot patching + AVB 2.0 / vbmeta
     export OF_USE_MAGISKBOOT=1
