@@ -43,7 +43,6 @@ if [ "${1:-}" = "$FDEVICE" ] || [ "${FOX_BUILD_DEVICE:-}" = "$FDEVICE" ]; then
     # Virtual A/B + recovery-as-boot (no dedicated recovery partition)
     export FOX_AB_DEVICE=1
     export FOX_VIRTUAL_AB_DEVICE=1
-    export OF_VIRTUAL_AB_DEVICE=1
     export OF_AB_DEVICE_WITH_RECOVERY_PARTITION=0
     export FOX_RECOVERY_BOOT_PARTITION="/dev/block/platform/bootdevice/by-name/boot"
     export FOX_RECOVERY_SYSTEM_PARTITION="/dev/block/mapper/system"
