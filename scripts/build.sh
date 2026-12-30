@@ -132,7 +132,12 @@ log "lunch exit status: $LUNCH_STATUS"
 set -e
 set -u
 
-[ "$ENVSETUP_STATUS" -eq 0 ] || die "build/envsetup.sh returned $ENVSETUP_STATUS"
+# Some OrangeFox envsetup trees return 1 after loading device vendorsetup
+# hooks even though the build functions and product configuration are valid.
+# The authoritative check is whether the requested lunch target succeeds.
+if [ "$ENVSETUP_STATUS" -ne 0 ]; then
+    log "WARNING: envsetup returned $ENVSETUP_STATUS; validating via lunch result."
+fi
 [ "$LUNCH_STATUS" -eq 0 ] || die "lunch $LUNCH_COMBO returned $LUNCH_STATUS"
 
 if [ "$DO_CLEAN" -eq 1 ]; then
