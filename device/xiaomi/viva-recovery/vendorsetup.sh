@@ -73,7 +73,7 @@ if [ "${1:-}" = "$FDEVICE" ] || [ "${FOX_BUILD_DEVICE:-}" = "$FDEVICE" ]; then
     export OF_USE_LZMA_COMPRESSION=1
     export OF_NO_TREBLE_COMPATIBILITY_CHECK=1
     export OF_ENABLE_LPTOOLS=1
-    export OF_VANILLA_BUILD=1
+    export FOX_VANILLA_BUILD=1
     export OF_NO_MIUI_PATCH_WARNING=1
     export OF_DISABLE_MIUI_OTA_BY_DEFAULT=1
     export OF_USE_GREEN_LED=0
