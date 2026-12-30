@@ -17,13 +17,13 @@
 FDEVICE="viva"
 
 fox_get_target_device() {
-    local chkdev=$(echo "$BASH_SOURCE" | grep -w $FDEVICE)
-    if [ -n "$chkdev" ]; then
-        FOX_BUILD_DEVICE="$FDEVICE"
-    else
-        chkdev=$(set | grep BASH_ARGV | grep -w $FDEVICE)
-        [ -n "$chkdev" ] && FOX_BUILD_DEVICE="$FDEVICE"
-    fi
+    # Do not let a failed grep/empty BASH_ARGV abort the parent build shell
+    # (build.sh intentionally runs with errexit and pipefail enabled).
+    local source_context="${BASH_SOURCE[*]:-} ${BASH_ARGV[*]:-}"
+    case "$source_context" in
+        *"$FDEVICE"*) FOX_BUILD_DEVICE="$FDEVICE" ;;
+        *) return 0 ;;
+    esac
 }
 
 if [ -z "${1:-}" ] && [ -z "${FOX_BUILD_DEVICE:-}" ]; then
@@ -43,13 +43,12 @@ if [ "${1:-}" = "$FDEVICE" ] || [ "${FOX_BUILD_DEVICE:-}" = "$FDEVICE" ]; then
     # Virtual A/B + recovery-as-boot (no dedicated recovery partition)
     export FOX_AB_DEVICE=1
     export FOX_VIRTUAL_AB_DEVICE=1
-    export OF_VIRTUAL_AB_DEVICE=1
     export OF_AB_DEVICE_WITH_RECOVERY_PARTITION=0
     export FOX_RECOVERY_BOOT_PARTITION="/dev/block/platform/bootdevice/by-name/boot"
     export FOX_RECOVERY_SYSTEM_PARTITION="/dev/block/mapper/system"
     export FOX_RECOVERY_VENDOR_PARTITION="/dev/block/mapper/vendor"
     export TARGET_DEVICE_ALT="viva"
-    export OF_TARGET_DEVICES="viva"
+    export FOX_TARGET_DEVICES="viva"
 
     # Magisk boot patching + AVB 2.0 / vbmeta
     export OF_USE_MAGISKBOOT=1
@@ -74,7 +73,7 @@ if [ "${1:-}" = "$FDEVICE" ] || [ "${FOX_BUILD_DEVICE:-}" = "$FDEVICE" ]; then
     export OF_USE_LZMA_COMPRESSION=1
     export OF_NO_TREBLE_COMPATIBILITY_CHECK=1
     export OF_ENABLE_LPTOOLS=1
-    export OF_VANILLA_BUILD=1
+    export FOX_VANILLA_BUILD=1
     export OF_NO_MIUI_PATCH_WARNING=1
     export OF_DISABLE_MIUI_OTA_BY_DEFAULT=1
     export OF_USE_GREEN_LED=0
@@ -103,9 +102,13 @@ if [ "${1:-}" = "$FDEVICE" ] || [ "${FOX_BUILD_DEVICE:-}" = "$FDEVICE" ]; then
     # Lunch target is declared in AndroidProducts.mk via COMMON_LUNCH_CHOICES.
 
     if [ -n "${FOX_BUILD_LOG_FILE:-}" ] && [ -f "$FOX_BUILD_LOG_FILE" ]; then
-        export | grep "FOX" >> "$FOX_BUILD_LOG_FILE"
-        export | grep "OF_" >> "$FOX_BUILD_LOG_FILE"
-        export | grep "TARGET_" >> $FOX_BUILD_LOG_FILE
-        export | grep "TW_" >> $FOX_BUILD_LOG_FILE
+        # A category with no matching exports must not fail the whole build.
+        export | grep "FOX" >> "$FOX_BUILD_LOG_FILE" || true
+        export | grep "OF_" >> "$FOX_BUILD_LOG_FILE" || true
+        export | grep "TARGET_" >> "$FOX_BUILD_LOG_FILE" || true
+        export | grep "TW_" >> "$FOX_BUILD_LOG_FILE" || true
     fi
 fi
+
+# This file is sourced by envsetup.sh; always return success after setup.
+:
