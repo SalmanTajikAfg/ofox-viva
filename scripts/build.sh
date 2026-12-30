@@ -114,13 +114,26 @@ df -h "$TOP" || true
 free -h || true
 
 cd "$TOP"
-# AOSP envsetup.sh expects an unset-variable-tolerant shell.
+# AOSP/OrangeFox envsetup and lunch must be diagnosed without errexit
+# hiding the command that returns non-zero. Keep nounset disabled throughout.
 # shellcheck disable=SC1091
 set +u
+set +e
+log "Sourcing build/envsetup.sh..."
 # shellcheck source=/dev/null
 . build/envsetup.sh
+ENVSETUP_STATUS=$?
+log "build/envsetup.sh exit status: $ENVSETUP_STATUS"
+
+log "Selecting lunch target: $LUNCH_COMBO"
 lunch "$LUNCH_COMBO"
+LUNCH_STATUS=$?
+log "lunch exit status: $LUNCH_STATUS"
+set -e
 set -u
+
+[ "$ENVSETUP_STATUS" -eq 0 ] || die "build/envsetup.sh returned $ENVSETUP_STATUS"
+[ "$LUNCH_STATUS" -eq 0 ] || die "lunch $LUNCH_COMBO returned $LUNCH_STATUS"
 
 if [ "$DO_CLEAN" -eq 1 ]; then
     log "Running make clean..."
